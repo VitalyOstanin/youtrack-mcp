@@ -77,12 +77,23 @@ export interface MappedYoutrackIssueComment extends Omit<YoutrackIssueComment, "
   commentUrl?: string | undefined;
 }
 
+function getAssignee(issue: YoutrackIssue): NonNullable<YoutrackIssue["assignee"]> | null {
+  if (issue.assignee) return issue.assignee;
+
+  const value = issue.customFields?.find((field) => field.name === "Assignee")?.value;
+
+  if (!value || Array.isArray(value) || (!value.id && !value.login)) return null;
+
+  return { id: value.id ?? "", login: value.login ?? "", name: value.name ?? "" };
+}
+
 /**
  * Map YoutrackIssue to MappedYoutrackIssue
  */
 export function mapIssue(issue: YoutrackIssue): MappedYoutrackIssue {
   return {
     ...issue,
+    assignee: getAssignee(issue),
   };
 }
 
@@ -92,6 +103,7 @@ export function mapIssue(issue: YoutrackIssue): MappedYoutrackIssue {
 export function mapIssueDetails(issue: YoutrackIssueDetails): MappedYoutrackIssueDetails {
   return {
     ...issue,
+    assignee: getAssignee(issue),
     created: timestampToIsoDateTime(issue.created),
     updated: timestampToIsoDateTime(issue.updated),
     resolved: timestampToIsoDateTime(issue.resolved),
@@ -104,26 +116,8 @@ export function mapIssueDetails(issue: YoutrackIssueDetails): MappedYoutrackIssu
 export function mapIssueBrief(issue: YoutrackIssue): MappedYoutrackIssue {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { description, wikifiedDescription, ...rest } = issue;
-  // Try to extract assignee from customFields if not present
-  let assignee = issue.assignee ?? null;
 
-  if (!assignee && issue.customFields) {
-    const assigneeField = issue.customFields.find((f) => f.name === "Assignee" && f.value);
-    const value = assigneeField?.value;
-
-    if (value) {
-      assignee = {
-        id: value.id ?? "",
-        login: value.login ?? "",
-        name: value.name ?? "",
-      };
-    }
-  }
-
-  return {
-    ...rest,
-    assignee,
-  };
+  return { ...rest, assignee: getAssignee(issue) };
 }
 
 /**

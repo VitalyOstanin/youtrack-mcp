@@ -65,20 +65,32 @@ export function withUsersProjects<TBase extends Constructor<YoutrackClientBase>>
       }
 
       try {
-        const response = await this.http.get<YoutrackUser[]>("/api/users", {
-          params: {
-            fields: defaultFields.users,
-            query: `login: {${login}}`,
-            top: 1,
-          },
-        });
-        const user = response.data.at(0) ?? null;
+        let skip = 0;
+        const seen = new Set<string>();
 
-        if (user) {
-          this.usersByLogin.set(user.login, user);
+        for (;;) {
+          const { data } = await this.http.get<YoutrackUser[]>("/api/users", {
+            params: { fields: defaultFields.users, query: login, $top: DEFAULT_PAGE_SIZE, $skip: skip },
+          });
+          const user = data.find((candidate) => candidate.login === login);
+
+          if (user) {
+            this.usersByLogin.set(login, user);
+
+            return user;
+          }
+
+          if (data.length < DEFAULT_PAGE_SIZE) return null;
+
+          const previousSize = seen.size;
+
+          for (const candidate of data) seen.add(candidate.login);
+          if (seen.size === previousSize) {
+            throw new YoutrackClientError("User search returned a repeated page");
+          }
+
+          skip += data.length;
         }
-
-        return user;
       } catch (error) {
         throw this.normalizeError(error);
       }
