@@ -51,7 +51,6 @@ MCP server for comprehensive YouTrack integration with the following capabilitie
     - [Issue Links](#issue-links)
     - [Issues Status](#issues-status)
     - [Issue Stars](#issue-stars)
-    - [Attachments](#attachments)
     - [Work Items](#work-items)
     - [Users and Projects](#users-and-projects)
     - [Articles](#articles)

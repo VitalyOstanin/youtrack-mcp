@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [0.15.4] - 2026-12-18
+
+### Fixed
+- Look up users by exact login across search pages, including when assigning an issue without a cached user. Partial matches are never selected.
+- Return the single Assignee custom field consistently in brief, full and detailed issue responses when the top-level assignee is missing.
+
+### Changed
+- Refresh locked production dependencies to address npm audit findings.
+
 ## [0.15.3] - 2026-10-13
 
 ### Fixed
